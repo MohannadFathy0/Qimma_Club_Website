@@ -56,6 +56,82 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
+function HeroTypewriter({ line1, highlight, line2, subtitle }) {
+  const fullHeadline = `${line1} ${highlight}\n${line2}`;
+  const [charCount, setCharCount] = useState(0);
+  const [subCount, setSubCount] = useState(0);
+
+  useEffect(() => {
+    setCharCount(0);
+    setSubCount(0);
+  }, [fullHeadline, subtitle]);
+
+  useEffect(() => {
+    if (charCount < fullHeadline.length) {
+      const timer = setTimeout(() => {
+        setCharCount((c) => c + 1);
+      }, 48);
+      return () => clearTimeout(timer);
+    }
+    if (subCount < subtitle.length) {
+      const timer = setTimeout(() => {
+        setSubCount((c) => Math.min(subtitle.length, c + 2));
+      }, 22);
+      return () => clearTimeout(timer);
+    }
+  }, [charCount, subCount, fullHeadline.length, subtitle.length]);
+
+  const len1 = line1.length;
+  const highlightStart = len1 + 1;
+  const highlightEnd = highlightStart + highlight.length;
+  const line2Start = highlightEnd + 1;
+
+  const typedLine1 = fullHeadline.slice(0, Math.min(charCount, len1));
+  const typedHighlight =
+    charCount > highlightStart
+      ? fullHeadline.slice(highlightStart, Math.min(charCount, highlightEnd))
+      : "";
+  const typedLine2 =
+    charCount > line2Start ? fullHeadline.slice(line2Start, charCount) : "";
+
+  const headlineDone = charCount >= fullHeadline.length;
+  const subtitleDone = subCount >= subtitle.length;
+
+  return (
+    <>
+      <h1 className="min-h-[2.4em] text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.15] text-white">
+        <span>{typedLine1}</span>
+        {typedHighlight && (
+          <>
+            {" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#B8FF2C] via-[#d9ff80] to-[#E5B85B]">
+              {typedHighlight}
+            </span>
+          </>
+        )}
+        {charCount > highlightEnd && (
+          <span className="block mt-2">
+            {typedLine2}
+            {!headlineDone && (
+              <span className="inline-block w-[3px] h-[0.9em] align-middle bg-[#B8FF2C] ms-1.5 animate-cursor-blink" />
+            )}
+          </span>
+        )}
+        {charCount <= highlightEnd && (
+          <span className="inline-block w-[3px] h-[0.9em] align-middle bg-[#B8FF2C] ms-1.5 animate-cursor-blink" />
+        )}
+      </h1>
+
+      <p className="mt-6 min-h-[4.5rem] text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+        {subtitle.slice(0, subCount)}
+        {headlineDone && !subtitleDone && (
+          <span className="inline-block w-[2px] h-[1.05em] align-middle bg-[#B8FF2C] ms-1 animate-cursor-blink" />
+        )}
+      </p>
+    </>
+  );
+}
+
 export default function SportsClubLanding() {
   const { lang, isRtl } = useLanguage();
   const [activeCategory, setActiveCategory] = useState("all");
@@ -106,23 +182,12 @@ export default function SportsClubLanding() {
               <span>{t.hero.badge}</span>
             </div>
 
-            <h1
-              style={{ animationDelay: "180ms" }}
-              className="animate-fade-up text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.12] text-white"
-            >
-              {t.hero.titleLine1}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#B8FF2C] via-[#d9ff80] to-[#E5B85B]">
-                {t.hero.titleHighlight}
-              </span>{" "}
-              <span className="block mt-2">{t.hero.titleLine2}</span>
-            </h1>
-
-            <p
-              style={{ animationDelay: "280ms" }}
-              className="animate-fade-up mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl"
-            >
-              {t.hero.subtitle}
-            </p>
+            <HeroTypewriter
+              line1={t.hero.titleLine1}
+              highlight={t.hero.titleHighlight}
+              line2={t.hero.titleLine2}
+              subtitle={t.hero.subtitle}
+            />
 
             <div
               style={{ animationDelay: "380ms" }}
@@ -146,21 +211,50 @@ export default function SportsClubLanding() {
           {/* Stats Bar */}
           <div
             style={{ animationDelay: "480ms" }}
-            className="animate-fade-up mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-2xl border border-white/10 bg-[#0F131A]/80 p-6 backdrop-blur-xl"
+            className="animate-fade-up mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4"
           >
-            {t.hero.stats.map((stat, idx) => (
-              <div
-                key={idx}
-                className="group flex flex-col border-white/10 sm:px-4 transition-transform duration-300 hover:-translate-y-1"
-              >
-                <span className="text-2xl sm:text-3xl font-black text-white tracking-tight transition-colors group-hover:text-[#B8FF2C]">
-                  {stat.value}
-                </span>
-                <span className="mt-1 text-xs sm:text-sm font-medium text-slate-400">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
+            {t.hero.stats.map((stat, idx) => {
+              const icons = [
+                <svg key="members" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>,
+                <svg key="trophy" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm10-5h2a2 2 0 012 2v1a3 3 0 01-3 3h-1M7 7H5a2 2 0 00-2 2v1a3 3 0 003 3h1" />
+                </svg>,
+                <svg key="coach" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>,
+                <svg key="clock" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>,
+              ];
+
+              return (
+                <div
+                  key={idx}
+                  className="card-shine group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0F131A]/85 p-5 sm:p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:border-[#B8FF2C]/50 hover:shadow-xl hover:shadow-[#B8FF2C]/10"
+                >
+                  <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#B8FF2C]/70 to-transparent opacity-60 transition-opacity group-hover:opacity-100" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B8FF2C]/25 bg-[#B8FF2C]/10 text-[#B8FF2C] transition-transform duration-300 group-hover:scale-110">
+                      {icons[idx % icons.length]}
+                    </div>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#E5B85B]/70" />
+                  </div>
+                  <div className="mt-4">
+                    <span
+                      dir="ltr"
+                      className="inline-block text-3xl sm:text-4xl font-black tracking-tight text-white transition-colors group-hover:text-[#B8FF2C]"
+                    >
+                      {stat.value}
+                    </span>
+                    <p className="mt-1.5 text-xs sm:text-sm font-semibold text-slate-400">
+                      {stat.label}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
