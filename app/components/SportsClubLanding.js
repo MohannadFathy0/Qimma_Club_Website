@@ -132,12 +132,28 @@ function HeroTypewriter({ line1, highlight, line2, subtitle }) {
   );
 }
 
+const HERO_SLIDES = [
+  "/images/hero-club.jpg",
+  "/images/sport-football.jpg",
+  "/images/sport-swimming.jpg",
+  "/images/sport-tennis.jpg",
+  "/images/sport-gym.jpg",
+];
+
 export default function SportsClubLanding() {
   const { lang, isRtl } = useLanguage();
   const [activeCategory, setActiveCategory] = useState("all");
   const [billingCycle, setBillingCycle] = useState("yearly");
   const [formState, setFormState] = useState({ name: "", phone: "", sport: "" });
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const t = clubData[lang];
 
@@ -158,15 +174,25 @@ export default function SportsClubLanding() {
 
       {/* Hero Section */}
       <section className="relative min-h-[92vh] flex items-center pt-28 pb-16 overflow-hidden">
-        {/* Background Image + Gradient Overlay */}
+        {/* Animated Ken Burns Background Slideshow */}
         <div className="absolute inset-0 z-0">
-          <img
-            src="/images/hero-club.jpg"
-            alt={t.brand.name}
-            className="h-full w-full object-cover object-center opacity-45 animate-hero-zoom"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07090C] via-[#07090C]/75 to-[#07090C]/50" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07090C]/90 via-[#07090C]/40 to-transparent" />
+          {HERO_SLIDES.map((src, idx) => {
+            const active = idx === heroSlide;
+            return (
+              <img
+                key={src}
+                src={src}
+                alt={t.brand.name}
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-[1800ms] ease-in-out ${
+                  active
+                    ? "opacity-50 scale-110"
+                    : "opacity-0 scale-100 pointer-events-none"
+                }`}
+              />
+            );
+          })}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07090C] via-[#07090C]/70 to-[#07090C]/45" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07090C]/85 via-[#07090C]/35 to-transparent" />
           {/* Ambient Animated Glow Orbs */}
           <div className="pointer-events-none absolute -top-16 start-1/4 h-96 w-96 rounded-full bg-[#B8FF2C]/25 blur-[110px] animate-float-slow" />
           <div className="pointer-events-none absolute bottom-10 end-1/4 h-80 w-80 rounded-full bg-[#E5B85B]/25 blur-[110px] animate-float-delayed" />
